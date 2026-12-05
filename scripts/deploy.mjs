@@ -10,8 +10,8 @@ console.log(`network chainId=${net.chainId} rpc=${RPC_URL}`);
 console.log(`owner ${owner.address} balance ${formatEther(await provider.getBalance(owner.address))}`);
 
 // Give the agent gas money (testnet HBAR) if it has little.
-if ((await provider.getBalance(agent.address)) < parseEther("3")) {
-  const tx = await owner.sendTransaction({ to: agent.address, value: parseEther(process.env.AGENT_GAS || "15") });
+if ((await provider.getBalance(agent.address)) < parseEther("1")) {
+  const tx = await owner.sendTransaction({ to: agent.address, value: parseEther(process.env.AGENT_GAS || "2") });
   await tx.wait();
   console.log(`funded agent ${agent.address}: ${tx.hash}`);
 }
@@ -26,9 +26,12 @@ async function deploy(name, ...args) {
 }
 
 const price = await oracleUsd();
-const usd = await deploy("TestToken", "Warden Test USD", "tUSD", 6);
-const hbar = await deploy("TestToken", "Warden Test HBAR", "tHBAR", 8);
-const pool = await deploy("WardenPool", await usd.getAddress(), await hbar.getAddress());
+// RESUME=usd,asset,pool (addresses) skips contracts that are already deployed (testnet fees are real HBAR, faucet gives ~10).
+const R = (process.env.RESUME || "").split(",").filter(Boolean);
+const at = (n, a) => new Contract(a, art[n].abi, owner);
+const usd = R[0] ? at("TestToken", R[0]) : await deploy("TestToken", "Warden Test USD", "tUSD", 6);
+const hbar = R[1] ? at("TestToken", R[1]) : await deploy("TestToken", "Warden Test HBAR", "tHBAR", 8);
+const pool = R[2] ? at("WardenPool", R[2]) : await deploy("WardenPool", await usd.getAddress(), await hbar.getAddress());
 const policy = [parseUnits("250", 6), parseUnits("100", 6), parseUnits("1000", 6), 100, 30];
 const vault = await deploy("WardenVault", agent.address, await pool.getAddress(), await usd.getAddress(), await hbar.getAddress(), policy, "warden-agent-01", "llama-3.3-70b (Workers AI)");
 
