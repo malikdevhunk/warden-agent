@@ -1,0 +1,31 @@
+name = "warden-agent"
+main = "worker/index.ts"
+compatibility_date = "2026-11-20"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "web/dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[ai]
+binding = "AI"
+
+[[ratelimits]]
+name = "RL"
+namespace_id = "4021"
+simple = { limit = 5, period = 60 }
+
+[observability]
+enabled = true
+
+[vars]
+RPC_URL = "https://testnet.hashio.io/api"
+MIRROR_URL = "https://testnet.mirrornode.hedera.com"
+EXPLORER_URL = "https://hashscan.io/testnet"
+MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+VAULT = ""
+POOL = ""
+# AGENT_PRIVATE_KEY is a secret: `wrangler secret put AGENT_PRIVATE_KEY` (never in this file)

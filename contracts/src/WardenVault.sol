@@ -151,11 +151,11 @@ contract WardenVault {
     {
         if (paused) return "PAUSED";
         if (amountIn == 0 || quoteOut == 0) return "ZERO_AMOUNT";
-        if ((buy ? usd : asset).balanceOf(address(this)) < amountIn) return "INSUFFICIENT_FUNDS";
         if (usdValue > policy.maxTradeUsd) return "OVER_MAX_TRADE";
         if (minOut < (quoteOut * (10_000 - policy.maxSlippageBps)) / 10_000) return "SLIPPAGE_TOO_LOOSE";
         if (minOut > quoteOut) return "PRICE_MOVED";
         if (usdValue > remainingToday()) return "DAILY_CAP";
+        if ((buy ? usd : asset).balanceOf(address(this)) < amountIn) return "INSUFFICIENT_FUNDS";
         if (fromAgent && lastTradeAt != 0 && block.timestamp < lastTradeAt + policy.cooldownSecs) return "COOLDOWN";
         return bytes32(0);
     }

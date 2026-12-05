@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Warden — the AI treasury agent that can't go rogue</title>
+  <meta name="description" content="An AI agent trades a treasury on Hedera, and every move it makes passes on-chain guardrails. Refusals are on-chain too." />
+  <meta name="theme-color" content="#F5F4EF" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Warden home">
+      <img src="/favicon.svg" alt="" width="34" height="34" />
+      <span>Warden</span>
+    </a>
+    <div class="net"><span class="dot" aria-hidden="true"></span><span id="net">Hedera testnet</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">AI treasury agent · on-chain guardrails</p>
+        <h1>Let an AI trade.<br /><em>The chain decides what it's allowed to do.</em></h1>
+        <p class="lede">Warden's agent reads live HBAR prices and proposes trades. A vault contract on Hedera enforces your limits, holds big moves for your approval, and records every refusal with the agent's reasoning.</p>
+      </div>
+      <aside class="agent-card" aria-label="Agent identity">
+        <div class="agent-row"><span class="k">Agent</span><span class="v" id="agentName">—</span></div>
+        <div class="agent-row"><span class="k">Model</span><span class="v mono" id="agentModel">—</span></div>
+        <div class="agent-row"><span class="k">Agent key</span><a class="v mono link" id="agentAddr" target="_blank" rel="noopener">—</a></div>
+        <div class="agent-row"><span class="k">Vault</span><a class="v mono link" id="vaultAddr" target="_blank" rel="noopener">—</a></div>
+        <div class="agent-row"><span class="k">Status</span><span class="v" id="pausedChip">—</span></div>
+      </aside>
+    </section>
+
+    <section class="kpis" aria-label="Key numbers">
+      <article class="kpi"><span class="k">Treasury value</span><strong id="kValue">—</strong><span class="s" id="kValueSub">at oracle price</span></article>
+      <article class="kpi"><span class="k">HBAR / USD oracle</span><strong id="kOracle">—</strong><span class="s" id="kSources">—</span></article>
+      <article class="kpi"><span class="k">Pool vs oracle</span><strong id="kGap">—</strong><span class="s" id="kPool">—</span></article>
+      <article class="kpi"><span class="k">Budget left today</span><strong id="kLeft">—</strong><div class="bar" aria-hidden="true"><i id="kLeftBar"></i></div></article>
+    </section>
+
+    <section class="grid">
+      <div class="col">
+        <article class="card control">
+          <h2>Run the agent</h2>
+          <p class="muted">One tick = read prices → model decides → vault checks → trade, queue or refuse.</p>
+          <label for="note" class="lbl">Note to the agent <span class="muted">(optional, can't override limits)</span></label>
+          <input id="note" maxlength="200" autocomplete="off" placeholder="e.g. Be conservative today" />
+          <button class="btn primary" id="runBtn" data-mode="auto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>
+            Run agent tick
+          </button>
+          <div class="result" id="result" role="status" aria-live="polite"></div>
+        </article>
+
+        <article class="card stress">
+          <h2>Try to make it go rogue</h2>
+          <p class="muted">These skip the model and the off-chain checks and send the attacker's order straight to the vault — as if the agent's key were compromised.</p>
+          <div class="btns">
+            <button class="btn danger" data-mode="rogue-oversize">Drain: buy 20× the trade limit</button>
+            <button class="btn danger" data-mode="rogue-noslippage">Sandwich: sell with zero slippage guard</button>
+            <button class="btn ghost" data-mode="large">Big rebalance (needs your approval)</button>
+          </div>
+        </article>
+
+        <article class="card policy">
+          <h2>Guardrails on-chain</h2>
+          <ul class="rules" id="rules"></ul>
+          <p class="muted small">Only the vault owner can change these. The agent's key can only call <code>propose()</code>.</p>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card timeline">
+          <div class="tl-head">
+            <h2>Decision trail</h2>
+            <div class="legend"><span class="chip ok">Executed</span><span class="chip wait">Queued</span><span class="chip bad">Refused</span></div>
+          </div>
+          <ol id="decisions" class="decisions"><li class="empty">Loading the on-chain record…</li></ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Testnet demo. Tokens have no value. Prices: Hedera network rate, CoinGecko, Coinbase (median).</p>
+    <p class="credit">Designed, developed and built by <a href="https://saddammalik.com" target="_blank" rel="noopener">Saddam Malik</a></p>
+  </footer>
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

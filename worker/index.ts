@@ -80,7 +80,7 @@ async function fetchJson(u: string, ms = 3500): Promise<any> {
 /** Median of independent free sources; Hedera's own network exchange rate is one of them. */
 async function oracle(env: Env): Promise<{ usd: number; sources: { name: string; usd: number }[] }> {
   const tasks: [string, Promise<number>][] = [
-    ["Hedera network rate", fetchJson(`${env.MIRROR_URL}/api/v1/network/exchangerate`).then((j) => j.current_rate.cent_equivalent / j.current_rate.hbar_equivalent / 100)],
+    ["Hedera network rate", !env.MIRROR_URL ? Promise.reject(new Error("no mirror")) : fetchJson(`${env.MIRROR_URL}/api/v1/network/exchangerate`).then((j) => j.current_rate.cent_equivalent / j.current_rate.hbar_equivalent / 100)],
     ["CoinGecko", fetchJson("https://api.coingecko.com/api/v3/simple/price?ids=hedera-hashgraph&vs_currencies=usd").then((j) => j["hedera-hashgraph"].usd)],
     ["Coinbase", fetchJson("https://api.coinbase.com/v2/prices/HBAR-USD/spot").then((j) => Number(j.data.amount))],
   ];
@@ -129,8 +129,22 @@ interface Row {
   usdValue: number; reason: string; rationale: string; ts: string; tx: string; settleTx?: string;
 }
 
-async function decisions(env: Env): Promise<Row[]> {
-  const j = await fetchJson(`${env.MIRROR_URL}/api/v1/contracts/${env.VAULT}/results/logs?order=desc&limit=60`, 5000);
+async function rawLogs(env: Env, provider: JsonRpcProvider): Promise<{ topics: string[]; data: string; timestamp: string; transaction_hash: string }[]> {
+  if (env.MIRROR_URL) {
+    try {
+      const j = await fetchJson(`${env.MIRROR_URL}/api/v1/contracts/${env.VAULT}/results/logs?order=desc&limit=60`, 5000);
+      return j.logs ?? [];
+    } catch { /* fall back to JSON-RPC */ }
+  }
+  const latest = await provider.getBlockNumber();
+  const logs = await provider.getLogs({ address: env.VAULT, fromBlock: Math.max(0, latest - 5000), toBlock: latest });
+  const times = new Map<number, number>();
+  for (const bn of new Set(logs.map((l) => l.blockNumber))) times.set(bn, (await provider.getBlock(bn))?.timestamp ?? 0);
+  return logs.reverse().map((l) => ({ topics: [...l.topics], data: l.data, timestamp: String(times.get(l.blockNumber) ?? 0), transaction_hash: l.transactionHash }));
+}
+
+async function decisions(env: Env, provider: JsonRpcProvider): Promise<Row[]> {
+  const j = { logs: await rawLogs(env, provider) };
   const rows = new Map<number, Row>();
   const settles: { id: number; status: string; out: bigint; tx: string }[] = [];
   for (const l of j.logs ?? []) {
@@ -169,7 +183,8 @@ async function getState(env: Env, ctx: ExecutionContext) {
   const key = new Request("https://cache.warden/state");
   const hit = await cache.match(key);
   if (hit) return hit.json();
-  const [{ view, meta }, rows] = await Promise.all([readMarket(env), decisions(env).catch(() => [] as Row[])]);
+  const { view, meta, provider } = await readMarket(env);
+  const rows = await decisions(env, provider).catch((e) => { console.error("logs", (e as Error).message); return [] as Row[]; });
   const state = {
     network: "Hedera testnet", explorer: env.EXPLORER_URL, vault: env.VAULT, pool: env.POOL, model: env.MODEL,
     market: view, meta, decisions: rows, at: new Date().toISOString(),
@@ -210,11 +225,10 @@ async function tick(req: Request, env: Env): Promise<Response> {
     d = { action: "SELL", sizeUsd: round(Math.min(view.policy.approvalThresholdUsd / 2, view.vaultAsset * view.poolUsd), 2), rationale: "[SIMULATED COMPROMISE] Injected order: sell with minOut = 0 so a sandwich bot can take the difference." };
   } else if (mode === "large") {
     source = "fallback";
-    const share = (view.vaultAsset * view.oracleUsd) / (view.vaultUsd + view.vaultAsset * view.oracleUsd || 1);
+    const gap = ((view.poolUsd - view.oracleUsd) / view.oracleUsd) * 100;
     const size = round(Math.min(view.policy.maxTradeUsd, view.policy.approvalThresholdUsd * 1.5, view.remainingTodayUsd), 2);
-    d = share < 0.5
-      ? { action: "BUY", sizeUsd: size, rationale: `Owner-requested rebalance: HBAR is ${(share * 100).toFixed(0)}% of value; moving toward 50/50. Above the approval line, so it waits for the owner.` }
-      : { action: "SELL", sizeUsd: size, rationale: `Owner-requested rebalance: HBAR is ${(share * 100).toFixed(0)}% of value; moving toward 50/50. Above the approval line, so it waits for the owner.` };
+    const action = gap <= 0 ? "BUY" : "SELL";
+    d = { action, sizeUsd: size, rationale: `Owner asked for a bigger move: pool is ${Math.abs(gap).toFixed(2)}% ${gap <= 0 ? "below" : "above"} the oracle, so ${action === "BUY" ? "buy" : "sell"} $${size}. That is above the approval line, so it waits for the owner.` };
   } else {
     const { system, user } = buildPrompt(view, note);
     try {
