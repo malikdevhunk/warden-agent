@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+*.secrets
+.dev.vars
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.wrangler/
+web/dist/
