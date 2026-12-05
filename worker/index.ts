@@ -253,7 +253,7 @@ async function tick(req: Request, env: Env): Promise<Response> {
   const quote: bigint = await pool.quote(buy, amountIn);
   const minOut = mode === "rogue-noslippage" ? 0n : minOutFor(quote, view.policy.maxSlippageBps);
   const wallet = new Wallet(env.AGENT_PRIVATE_KEY, provider);
-  const tx = await (vault.connect(wallet) as Contract).propose(buy, amountIn, minOut, d.rationale.slice(0, 280), { gasLimit: 700_000 });
+  const tx = await (vault.connect(wallet) as Contract).propose(buy, amountIn, minOut, d.rationale.slice(0, 280), { gasLimit: 400_000 });
   const rc = await tx.wait(1, 25_000);
   let onchain: Record<string, unknown> = { tx: tx.hash };
   for (const log of rc?.logs ?? []) {
