@@ -64,7 +64,8 @@ function render() {
   const gap = ((m.poolUsd - m.oracleUsd) / m.oracleUsd) * 100;
   const g = $("kGap"); g.textContent = (gap > 0 ? "+" : "") + gap.toFixed(2) + "%"; g.className = Math.abs(gap) < 0.6 ? "" : gap < 0 ? "down" : "up";
   $("kPool").textContent = "pool $" + m.poolUsd.toFixed(5) + (Math.abs(gap) < 0.6 ? " · no edge" : gap < 0 ? " · pool cheap" : " · pool rich");
-  $("kLeft").textContent = usd(m.remainingTodayUsd, 0) + " / " + usd(m.policy.dailyCapUsd, 0);
+  $("kLeft").textContent = usd(m.remainingTodayUsd, 0);
+  $("kLeftSub").textContent = "of " + usd(m.policy.dailyCapUsd, 0) + " daily cap";
   $("kLeftBar").style.width = Math.max(0, Math.min(100, (m.remainingTodayUsd / (m.policy.dailyCapUsd || 1)) * 100)) + "%";
 
   const p = m.policy;

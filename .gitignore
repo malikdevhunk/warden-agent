@@ -8,3 +8,4 @@ contracts/cache/
 contracts/broadcast/
 .wrangler/
 web/dist/
+deployments/local.json

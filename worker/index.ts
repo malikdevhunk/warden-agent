@@ -15,6 +15,7 @@ export interface Env {
   VAULT: string;
   POOL: string;
   MODEL: string;
+  NETWORK_LABEL?: string;
   AGENT_PRIVATE_KEY: string;
 }
 
@@ -186,7 +187,7 @@ async function getState(env: Env, ctx: ExecutionContext) {
   const { view, meta, provider } = await readMarket(env);
   const rows = await decisions(env, provider).catch((e) => { console.error("logs", (e as Error).message); return [] as Row[]; });
   const state = {
-    network: "Hedera testnet", explorer: env.EXPLORER_URL, vault: env.VAULT, pool: env.POOL, model: env.MODEL,
+    network: env.NETWORK_LABEL || "Hedera testnet", explorer: env.EXPLORER_URL, vault: env.VAULT, pool: env.POOL, model: env.MODEL,
     market: view, meta, decisions: rows, at: new Date().toISOString(),
   };
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(state), { headers: { "cache-control": "max-age=6" } })));

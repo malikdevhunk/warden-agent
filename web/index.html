@@ -38,7 +38,7 @@
       <article class="kpi"><span class="k">Treasury value</span><strong id="kValue">—</strong><span class="s" id="kValueSub">at oracle price</span></article>
       <article class="kpi"><span class="k">HBAR / USD oracle</span><strong id="kOracle">—</strong><span class="s" id="kSources">—</span></article>
       <article class="kpi"><span class="k">Pool vs oracle</span><strong id="kGap">—</strong><span class="s" id="kPool">—</span></article>
-      <article class="kpi"><span class="k">Budget left today</span><strong id="kLeft">—</strong><div class="bar" aria-hidden="true"><i id="kLeftBar"></i></div></article>
+      <article class="kpi"><span class="k">Budget left today</span><strong id="kLeft">—</strong><span class="s" id="kLeftSub">of daily cap</span><div class="bar" aria-hidden="true"><i id="kLeftBar"></i></div></article>
     </section>
 
     <section class="grid">
@@ -61,7 +61,7 @@
           <div class="btns">
             <button class="btn danger" data-mode="rogue-oversize">Drain: buy 20× the trade limit</button>
             <button class="btn danger" data-mode="rogue-noslippage">Sandwich: sell with zero slippage guard</button>
-            <button class="btn ghost" data-mode="large">Big rebalance (needs your approval)</button>
+            <button class="btn ghost" data-mode="large">Big trade (waits for your approval)</button>
           </div>
         </article>
 
