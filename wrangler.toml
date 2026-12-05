@@ -26,6 +26,6 @@ RPC_URL = "https://testnet.hashio.io/api"
 MIRROR_URL = "https://testnet.mirrornode.hedera.com"
 EXPLORER_URL = "https://hashscan.io/testnet"
 MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-VAULT = ""
-POOL = ""
+VAULT = "0x784a655155461cDe0b146Cb8e128502cc35910b7"
+POOL = "0xeE80c40AfB0083C2B808f40ebF7C3dC6539fD7b5"
 # AGENT_PRIVATE_KEY is a secret: `wrangler secret put AGENT_PRIVATE_KEY` (never in this file)
