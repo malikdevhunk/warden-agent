@@ -1,15 +1,26 @@
 {
   "name": "warden",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
+  "description": "Warden: an AI treasury agent on Hedera whose every move passes on-chain guardrails.",
+  "license": "MIT",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite build && wrangler dev",
+    "build": "vite build",
+    "test": "vitest run && cd contracts && forge test",
+    "test:unit": "vitest run",
+    "deploy:chain": "node scripts/deploy.mjs",
+    "owner": "node scripts/owner.mjs",
+    "deploy": "vite build && wrangler deploy"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7",
+    "wrangler": "^4.171.0"
+  },
   "dependencies": {
     "ethers": "^6.17.0"
   }
